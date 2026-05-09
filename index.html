@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treasure Hunt</title>
+    <style>
+        /* =========================================
+           🎨 CUSTOMIZE YOUR AESTHETICS HERE
+           ========================================= */
+        :root {
+            --bg-color: #f4f1ea;          
+            --card-bg: #ffffff;           
+            --text-color: #333333;        
+            --accent-color: #2c3e50;      
+            --accent-hover: #1a252f;      
+            --font-family: 'Courier New', Courier, monospace; 
+            --border-radius: 12px;        
+            --image-max-height: 400px;    
+        }
+
+        /* --- Layout & Core Styles --- */
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .hunt-container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        p {
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        /* --- Image & URL Styling --- */
+        .clue-image {
+            width: 100%;
+            max-height: var(--image-max-height);
+            object-fit: contain;
+            border-radius: calc(var(--border-radius) / 2);
+            margin-bottom: 20px;
+            background-color: #eee;
+        }
+
+        .link-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--accent-color);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            font-family: var(--font-family);
+            transition: background-color 0.3s;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .link-button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* --- Input & Button Styling --- */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-family: var(--font-family);
+            text-align: center;
+            text-transform: uppercase;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        button {
+            padding: 12px;
+            font-size: 1.1rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-family: var(--font-family);
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        #feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #d9534f; 
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================
+         📝 INSTRUCTIONS SCREEN
+         Edit the text between the <p> and </p> tags
+         ========================================= -->
+    <div id="instructions-screen" class="hunt-container">
+        <h1>FELIZ 1 ANO (no se como hacer la egne)</h1>
+        <p style="text-align: left; margin-bottom: 30px;">
+            Espero que la vas a pasar superrr. Es un treasure hunt, el tema es "primer vez". Basicamente la primera vez haciendo actividades juntos y cada lugar representa algo. En cada lugar hay un papel con el codigo para desbloquear la siguiente pista. DIVIERTETEEEEE
+        </p>
+        <button onclick="startGame()">LET'S GO</button>
+    </div>
+
+    <!-- =========================================
+         🗺️ GAME SCREEN (Hidden initially)
+         ========================================= -->
+    <div id="game-screen" class="hunt-container" style="display: none;">
+        <h1 id="step-title">Location 1</h1>
+        
+        <img id="clue-image" class="clue-image" src="" alt="Treasure Hunt Clue" style="display: none;">
+
+        <div id="url-container" style="display: none;">
+            <p>Your next clue is located at the link below:</p>
+            <a id="clue-link" href="#" target="_blank" class="link-button">View Clue</a>
+        </div>
+
+        <div id="input-section" class="input-group">
+            <input type="text" id="code-input" placeholder="Enter code to unlock">
+            <button onclick="checkCode()">Unlock Next Clue</button>
+        </div>
+
+        <p id="feedback"></p>
+    </div>
+
+    <script>
+        /* =========================================
+           🧩 ADD YOUR CLUES AND CODES HERE
+           - Set type to "image" or "url"
+           - Put the link or file name in "content"
+           - Put the secret code in "code"
+           ========================================= */
+        const huntData = [
+            { 
+                // Location 1 (Unlocked by default)
+                type: "image", 
+                content: "clue1.png", 
+                code: "I" 
+            },
+            { 
+                // Location 2 (Example of a URL clue)
+                type: "image", 
+                content: "clue2.png", 
+                code: "LOB" 
+            },
+            { 
+                // Location 3
+                type: "url", 
+                content: "https://mywordle.strivemath.com/?word=xzlhd", 
+                code: "U" 
+            },
+            { 
+                // Location 4
+                type: "url", 
+                content: "https://crosswordlabs.com/view/mercado-de-rodolfo", 
+                code: "MY" 
+            },
+            { 
+                // Location 5 (Example of a URL clue)
+                type: "url", 
+                content: "https://connections.swellgarfo.com/game/-OoaBWfbNVwDf7mlBRm1", 
+                code: "LOB" 
+            },
+            { 
+                // Location 6
+                type: "image", 
+                content: "clue6.png", 
+                code: "MUAAAAAA" 
+            },
+            { 
+                // Location 7 (Final location, no code needed)
+                type: "image", 
+                content: "clue7.png", 
+                code: null 
+            }
+        ];
+
+        let currentStep = 0;
+
+        // Function called when they click "LET'S GO"
+        function startGame() {
+            // Hide instructions
+            document.getElementById('instructions-screen').style.display = 'none';
+            // Show the game
+            document.getElementById('game-screen').style.display = 'block';
+            // Load the first clue
+            loadCurrentStep();
+        }
+
+        // Function to load the current step's content
+        function loadCurrentStep() {
+            const data = huntData[currentStep];
+            const imgElement = document.getElementById('clue-image');
+            const urlElement = document.getElementById('url-container');
+            const linkElement = document.getElementById('clue-link');
+
+            document.getElementById('step-title').innerText = `Location ${currentStep + 1}`;
+            document.getElementById('code-input').value = ""; 
+            document.getElementById('feedback').innerText = ""; 
+
+            imgElement.style.display = 'none';
+            urlElement.style.display = 'none';
+
+            if (data.type === "image") {
+                imgElement.src = data.content;
+                imgElement.style.display = 'block';
+            } else if (data.type === "url") {
+                linkElement.href = data.content;
+                urlElement.style.display = 'block';
+            }
+
+            if (currentStep === huntData.length - 1) {
+                document.getElementById('input-section').style.display = 'none';
+                document.getElementById('step-title').innerText = "Congratulations!";
+            }
+        }
+
+        // Function to check the user's input against the required code
+        function checkCode() {
+            const input = document.getElementById('code-input').value.trim().toUpperCase();
+            const correctCode = huntData[currentStep].code.toUpperCase();
+
+            if (input === correctCode) {
+                currentStep++;
+                loadCurrentStep();
+            } else {
+                document.getElementById('feedback').innerText = "Incorrect code. Keep searching!";
+            }
+        }
+    </script>
+
+</body>
+</html>
